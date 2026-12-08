@@ -237,6 +237,8 @@ body.home { height: 100svh; overflow: hidden; }
   .landscape { top: auto; height: auto; aspect-ratio: 1440 / 900; }
 }
 @media (prefers-reduced-motion: reduce) { .ls-cloud, .ls-fly, .ls-fly .wing-l, .ls-fly .wing-r, .ls-spark { animation: none; } }
+/* 그래픽을 그림으로 굽는 몇 초 동안 그래픽 속 움직임 멈춤 (렉 줄이기, 2026-12-08) */
+.is-baking .landscape *, .is-baking .scroll-side *, .is-baking .deco-cell svg, .is-baking .deco-cell svg *, .is-baking .pine-wrap *, .is-baking .mc, .is-baking .mc * { animation-play-state: paused !important; }
 .list-main { overflow-x: clip; }
 /* ===== 페이지마다 다른 그래픽 (ornament.js · 2026-12-08) ===== */
 .deco-defs { position: absolute; width: 0; height: 0; overflow: hidden; }

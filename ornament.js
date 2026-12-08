@@ -108,8 +108,8 @@
     const R = region(el, bb);
     const ctm = el.getScreenCTM && el.getScreenCTM();
     const k = ctm && (ctm.a || ctm.b) ? Math.hypot(ctm.a, ctm.b) : 1;
-    let sc = Math.max(1, k) * Math.min(2, window.devicePixelRatio || 1) * 1.15;
-    sc = Math.min(sc, 4096 / R.w, 4096 / R.h, Math.sqrt(12e6 / (R.w * R.h)));
+    let sc = Math.max(1, k) * Math.min(2, window.devicePixelRatio || 1);
+    sc = Math.min(sc, 4096 / R.w, 4096 / R.h, Math.sqrt(6e6 / (R.w * R.h)));
     const pw = Math.max(1, Math.round(R.w * sc)), ph = Math.max(1, Math.round(R.h * sc));
     const defs = [...refsOf(clone)].map(id => new XMLSerializer().serializeToString(document.getElementById(id))).join('');
     const body0 = new XMLSerializer().serializeToString(clone);
@@ -143,7 +143,9 @@
   // 화면에 먼저 보이는 것부터: 마우스 나비 → 첫 화면 풍경 · 격자 그래픽 → 메뉴 구름 → 두루마리 · 소나무
   const rank = el => el.closest('.mbf') ? 0 : el.closest('.landscape, .deco-cell') ? 1 : el.closest('.menu-panel') ? 2 : 3;
   let inFlight = 0;
+  // 굽는 동안에는 그래픽 속 움직임을 잠깐 멈춰 둠 (굽기 전 효과를 매 장면 다시 계산하지 않게) — 다 구우면 다시 움직임
   const pump = () => {
+    document.documentElement.classList.toggle('is-baking', bakeQ.length + inFlight > 0);
     while (inFlight < 3 && bakeQ.length) {
       bakeQ.sort((a, b) => rank(a) - rank(b));
       const el = bakeQ.shift();
