@@ -420,3 +420,5 @@ body.home { height: 100svh; overflow: hidden; }
 .work-main .info { grid-template-columns: 1fr 2fr; }
 /* 작업 상세 끝 — 작업 문의하기 단추 가운데 (2026-12-08 학생 요청) */
 .work-main .work-end { justify-content: center; }
+/* 작업 상세 이미지 사이 간격 120px → 40px(작은 간격의 두 배), 폰은 20px 그대로 (2026-12-08 학생 선택) */
+@media (min-width: 769px) { .work-main .result { gap: calc(var(--space-item) * 2); } }
