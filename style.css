@@ -387,32 +387,31 @@ body.home { height: 100svh; overflow: hidden; }
 .work-main .result > .shot img, .work-main .result > .shot .shot-video, .work-main .shot-wide img, .work-main .shot img[width="1600"] { display: block; width: 100%; max-width: none; height: auto; margin: 0; }
 .work-main .ig-post { width: 100%; }
 
-/* 작업 상세 넘김 — 화면 양옆 가운데 원형 화살표 고정, 마우스를 올리면 작업 이름 (2026-12-08 학생 선택 ①) · 끝↔처음 이어짐 */
+/* 작업 상세 넘김 — 위 알약 바 양옆에 원형 화살표 고정, 마우스를 올리면 작업 이름 (2026-12-08 학생 선택 → 고친 지시) · 끝↔처음 이어짐 */
 .work-nav { display: contents; }
 .work-arrow {
-  position: fixed; top: 50%; transform: translateY(-50%); z-index: 10;
-  width: 52px; height: 52px; min-height: 52px; border-radius: 50%;
+  position: fixed; top: 24px; z-index: 10;
+  width: 44px; height: 44px; min-height: 44px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
   background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--color-line); color: var(--color-ink);
-  font-size: var(--size-h3); text-decoration: none;
+  color: var(--color-ink); font-size: var(--size-h3); text-decoration: none;
 }
-.work-prev { left: var(--space-item); }
-.work-next { right: var(--space-item); }
-.work-arrow:hover, .work-arrow:focus-visible { background: var(--color-accent); color: var(--color-bg); border-color: var(--color-accent); }
+.work-prev { left: calc(50% - var(--pill-width) / 2 - 52px); }
+.work-next { right: calc(50% - var(--pill-width) / 2 - 52px); }
+.work-arrow:hover, .work-arrow:focus-visible { background: var(--color-accent); color: var(--color-bg); }
 .work-tip {
-  position: absolute; top: 50%; transform: translateY(-50%);
+  position: absolute; top: calc(100% + 8px);
   font-style: normal; font-size: var(--size-small); white-space: nowrap;
   background: var(--color-accent); color: var(--color-bg); border-radius: var(--radius-pill); padding: 6px 10px;
   opacity: 0; pointer-events: none; transition: opacity .2s;
 }
-.work-prev .work-tip { left: calc(100% + 8px); }
-.work-next .work-tip { right: calc(100% + 8px); }
+.work-prev .work-tip { left: 0; }
+.work-next .work-tip { right: 0; }
 .work-arrow:hover .work-tip, .work-arrow:focus-visible .work-tip { opacity: 1; }
 @media (max-width: 768px) {
-  .work-arrow { width: 44px; height: 44px; min-height: 44px; top: auto; bottom: 16px; transform: none; }
-  .work-prev { left: 12px; } .work-next { right: 12px; }
-  .work-tip { display: none; }
+  body:has(.work-arrow) .pill-top { width: calc(100vw - 124px); }
+  .work-arrow { top: 18px; }
+  .work-prev { left: 10px; } .work-next { right: 10px; }
 }
 @media (hover: none) { .work-tip { display: none; } }
 
