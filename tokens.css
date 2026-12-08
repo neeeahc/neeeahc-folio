@@ -25,6 +25,7 @@
   --weight-light: 300;
   --weight-body: 400;
   --weight-head: 800;
+  --size-display: clamp(64px, 17vw, 300px);   /* Work 큰 로고 글자 Chaeeun 한 곳만 */
   --size-h1: clamp(40px, 8vw, 120px);
   --size-h2: clamp(28px, 4.2vw, 54px);
   --size-h3: 24px;

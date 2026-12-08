@@ -77,7 +77,7 @@ body.home { height: 100svh; overflow: hidden; }
 .thumb.is-active::after, .thumb:hover::after { box-shadow: inset 0 0 0 2px var(--color-ink); }
 .thumb-video { background: var(--color-ink); color: var(--color-bg); font-size: var(--size-small); display: flex; align-items: center; justify-content: center; }
 /* 영상 칸: 홍보 영상 1.6초 장면(회색 바탕 "stoppp scrollinggg")을 썸네일로 + 가운데 작은 ▶ — 올리면 큰 화면에도 뜸 (학생 지시, 2026-12-08) */
-.thumb-play { position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in oklch, var(--color-ink) 70%, transparent); color: var(--color-bg); font-size: 10px; line-height: 1; padding-left: 2px; }
+.thumb-play { position: absolute; inset: 0; margin: auto; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in oklch, var(--color-ink) 70%, transparent); color: var(--color-bg); font-size: var(--size-small); line-height: 1; padding-left: 2px; }
 
 /* ===== Menu 패널 — 위 알약이 펼쳐진 모양 ===== */
 .menu-panel { position: fixed; inset: 0; z-index: 30; overflow-y: auto; padding: 16px;
@@ -182,7 +182,7 @@ body.home { height: 100svh; overflow: hidden; }
 /* ===== 전체 작업 (PRESS ROOM 메인 첫 화면 + /all 격자) ===== */
 .list-main { padding: 0 var(--space-item) var(--space-section); }
 .list-hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: var(--space-item); }
-.wordmark { font-family: var(--font-head); font-weight: var(--weight-body); font-size: clamp(64px, 17vw, 300px); line-height: 0.85; letter-spacing: var(--tracking-head); }
+.wordmark { font-family: var(--font-head); font-weight: var(--weight-body); font-size: var(--size-display); line-height: 0.85; letter-spacing: var(--tracking-head); }
 .list-hero-line { font-size: var(--size-h3); line-height: var(--leading-head); }
 .filter { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; padding: var(--space-item) 0 var(--space-section); }
 .filter button { min-height: 44px; min-width: 44px; font-size: var(--size-body); }   /* 검수: 누르는 요소 44×44 이상 */
@@ -366,7 +366,7 @@ body.home { height: 100svh; overflow: hidden; }
 .work-main .ig-slide img { display: block; width: 100%; max-width: none; height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin: 0; }
 .ig-count { position: absolute; top: 12px; right: 12px; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--color-ink) 65%, transparent); color: var(--color-bg); font-size: var(--size-small); }
 .ig-nav { position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
-.ig-nav span { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--color-bg) 85%, transparent); color: var(--color-ink); font-size: 22px; line-height: 1; padding-bottom: 3px; }
+.ig-nav span { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--color-bg) 85%, transparent); color: var(--color-ink); font-size: var(--size-h3); line-height: 1; padding-bottom: 3px; }
 .ig-prev { left: 4px; }
 .ig-next { right: 4px; }
 .ig-bar { position: relative; display: flex; align-items: center; padding: 10px 12px 4px; }
