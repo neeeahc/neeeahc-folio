@@ -1,0 +1,45 @@
+/* tokens.css — 04_DESIGN.md와 1:1. 색 · 글자 · 간격은 여기서만 정하고, 모든 HTML과 style.css는 변수만 쓴다.
+   색 6개 이하 · 서체 3종 이하 · 글자 크기는 아래 단계 값만.
+   레퍼런스: PRESS ROOM (https://www.press-room.kr) · 서체: Freesentation (OFL, 제작 이주임) */
+@font-face { font-family: "Freesentation"; src: url("assets/fonts/Freesentation-3Light.ttf") format("truetype"); font-weight: 300; font-display: swap; }
+@font-face { font-family: "Freesentation"; src: url("assets/fonts/Freesentation-4Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Freesentation"; src: url("assets/fonts/Freesentation-8ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: swap; }
+@font-face { font-family: "Martin Demo"; src: url("assets/fonts/MartinDemo.ttf") format("truetype"); font-weight: 400; font-display: swap; } /* 작업 목록 첫 화면 로고 전용 · 개인 사용 무료 데모 */
+
+:root {
+  --color-bg: #ffffff;
+  --color-ink: #000000;
+  --color-sub: #555555;
+  --color-line: #eeeeee;
+  --color-accent: #000000;   /* 버튼 반전: 검은 면 + 흰 글자(--color-bg) */
+  --color-holo-a: #f25c9a;   /* 홀로그램 분홍 (Born Pink 핑크) */
+  --color-holo-b: #6fe3cf;   /* 홀로그램 민트 (Versus 민트) */
+  /* 오간색 — 새 색이 아니라 위 두 색을 섞어 만든 값 */
+  --o-hong: var(--color-holo-a);                                                      /* 홍 · 나비 */
+  --o-ja:   color-mix(in oklch shorter hue, var(--color-holo-a) 62%, var(--color-holo-b)); /* 자 · 꽃 (보라 쪽으로 섞임) */
+  --o-byeok: var(--color-holo-b);                                                     /* 벽 · 구름 */
+  --o-nok:  color-mix(in oklch longer hue, var(--color-holo-a) 30%, var(--color-holo-b));  /* 녹 · 나무 (연두 쪽으로 섞임) */
+  --font-body: "Freesentation", sans-serif;   /* 4 Regular(400) · 메뉴 · 라벨은 3 Light(300) */
+  --font-head: "Freesentation", sans-serif;   /* 8 ExtraBold(800) */
+  --font-logo: "Martin Demo", var(--font-head);   /* 작업 목록 로고 Chaeeun */
+  --weight-light: 300;
+  --weight-body: 400;
+  --weight-head: 800;
+  --size-h1: clamp(40px, 8vw, 120px);
+  --size-h2: clamp(28px, 4.2vw, 54px);
+  --size-h3: 24px;
+  --size-body: 16px;
+  --size-small: 13px;
+  --leading-body: 1.6;   /* 한글 본문 행간 1.5 이상 */
+  --leading-head: 1.1;
+  --tracking-body: -0.01em;  /* 한글 본문 자간 -0.02em 이상 */
+  --tracking-head: -0.02em;
+  --space-section: 120px;
+  --space-item: 20px;
+  --radius-pill: 12px;   /* BD85 알약 모서리 (PRESS ROOM은 0) */
+  --glass: color-mix(in srgb, var(--color-bg) 83%, transparent);   /* 알약 · 메뉴 패널 반투명 바탕 */
+  --pill-width: min(560px, calc(100vw - 20px));
+}
+@media (max-width: 768px) {
+  :root { --space-section: 64px; }
+}
