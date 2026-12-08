@@ -66,6 +66,101 @@
   const rnd = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const PAINT = 'filter="url(#ls-glow)"';
 
+  // ---------- 굽기: 빛 번짐 · 입자 필터가 걸린 그림을 처음 한 번만 계산해 그림(PNG)으로 바꿔 끼움 ----------
+  // (2026-12-08 학생 선택 ④ — 움직일 때마다 필터를 다시 계산하던 렉을 줄임. 움직임 · 모양은 그대로)
+  const ANIM = '.ls-fly,.ls-spark,.ls-cloud,.wing-l,.wing-r,.pine-cl,.pine-br,.bf,.bf-front,.bf-side';
+  const NS = 'http://www.w3.org/2000/svg';
+  const bakeQ = [];
+  let scratch = null;
+  const idle = cb => (window.requestIdleCallback ? requestIdleCallback(cb, { timeout: 120 }) : setTimeout(cb, 16));
+  const refsOf = (el, seen = new Set()) => {
+    const html = el.outerHTML || '';
+    for (const m of html.matchAll(/url\((?:&quot;|["'])?#([^)"'&]+)|href="#([^"]+)"/g)) {
+      const id = m[1] || m[2];
+      if (seen.has(id)) continue;
+      const d = document.getElementById(id); if (!d) continue;
+      seen.add(id); refsOf(d, seen);
+    }
+    return seen;
+  };
+  const region = (el, bb) => {
+    const m = (el.getAttribute('filter') || '').match(/url\(#([^)]+)\)/), fe = m && document.getElementById(m[1]);
+    const p = (a, d) => { const v = fe && fe.getAttribute(a); return v == null ? d : v.endsWith('%') ? parseFloat(v) / 100 : parseFloat(v); };
+    const fx = p('x', -.1), fy = p('y', -.1), fw = p('width', 1.2), fh = p('height', 1.2);
+    return { x: bb.x + bb.width * fx - 4, y: bb.y + bb.height * fy - 4, w: bb.width * fw + 8, h: bb.height * fh + 8 };
+  };
+  const bakeOne = el => new Promise(done => {
+    if (!el.isConnected || el.dataset.baked) return done();
+    el.dataset.baked = '1';
+    const clone = el.cloneNode(true);
+    clone.removeAttribute('transform'); clone.removeAttribute('class'); clone.removeAttribute('data-baked');
+    // 부모에게서 물려받던 칠 · 선 값은 그림 안에 직접 적어 둠 (따로 떼어 그리면 사라지므로)
+    const cs = getComputedStyle(el);
+    ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'].forEach(pr => {
+      if (clone.hasAttribute(pr) || clone.style.getPropertyValue(pr)) return;
+      clone.style.setProperty(pr, cs.getPropertyValue(pr).replace(/url\(["']?[^#"')]*#([^"')]+)["']?\)/g, 'url(#$1)'));
+    });
+    if (!scratch) { scratch = document.createElementNS(NS, 'svg'); scratch.setAttribute('aria-hidden', 'true'); scratch.style.cssText = 'position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden;pointer-events:none'; body.appendChild(scratch); }
+    scratch.appendChild(clone);
+    let bb; try { bb = clone.getBBox(); } catch (e) { bb = null; }
+    clone.remove();
+    if (!bb || !bb.width || !bb.height) return done();
+    const R = region(el, bb);
+    const ctm = el.getScreenCTM && el.getScreenCTM();
+    const k = ctm && (ctm.a || ctm.b) ? Math.hypot(ctm.a, ctm.b) : 1;
+    let sc = Math.max(1, k) * Math.min(2, window.devicePixelRatio || 1) * 1.15;
+    sc = Math.min(sc, 4096 / R.w, 4096 / R.h, Math.sqrt(12e6 / (R.w * R.h)));
+    const pw = Math.max(1, Math.round(R.w * sc)), ph = Math.max(1, Math.round(R.h * sc));
+    const defs = [...refsOf(clone)].map(id => new XMLSerializer().serializeToString(document.getElementById(id))).join('');
+    const body0 = new XMLSerializer().serializeToString(clone);
+    const root = getComputedStyle(document.documentElement);
+    const vars = [...new Set((defs + body0).match(/--[a-z0-9-]+/g) || [])].map(v => `${v}: ${root.getPropertyValue(v).trim()};`).join(' ');
+    const svg = `<svg xmlns="${NS}" width="${pw}" height="${ph}" viewBox="${R.x} ${R.y} ${R.w} ${R.h}"><style>svg { ${vars} }</style><defs>${defs}</defs>${body0}</svg>`;
+    const src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    const img = new Image();
+    const swap = href => {
+      if (!el.isConnected) return done();
+      const g = document.createElementNS(NS, 'g');
+      ['transform', 'class', 'style'].forEach(a => { if (el.hasAttribute(a) && !(a === 'style' && el.tagName !== 'g')) g.setAttribute(a, el.getAttribute(a)); });
+      if (el.tagName !== 'g' && el.getAttribute('style')) g.removeAttribute('style');
+      g.dataset.baked = '1';
+      const im = document.createElementNS(NS, 'image');
+      im.setAttribute('href', href); im.setAttribute('x', R.x); im.setAttribute('y', R.y); im.setAttribute('width', R.w); im.setAttribute('height', R.h); im.setAttribute('preserveAspectRatio', 'none');
+      g.appendChild(im);
+      el.replaceWith(g);
+      done();
+    };
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = pw; c.height = ph;
+        c.getContext('2d').drawImage(img, 0, 0, pw, ph);
+        c.toBlob(b => { if (b) { URL.revokeObjectURL(src); swap(URL.createObjectURL(b)); } else swap(src); }, 'image/png');
+      } catch (e) { swap(src); }   // 그림으로 못 바꾸면 SVG 그림 그대로라도 끼움
+    };
+    img.onerror = () => { URL.revokeObjectURL(src); delete el.dataset.baked; done(); };
+    img.src = src;
+  });
+  // 화면에 먼저 보이는 것부터: 마우스 나비 → 첫 화면 풍경 · 격자 그래픽 → 메뉴 구름 → 두루마리 · 소나무
+  const rank = el => el.closest('.mbf') ? 0 : el.closest('.landscape, .deco-cell') ? 1 : el.closest('.menu-panel') ? 2 : 3;
+  let inFlight = 0;
+  const pump = () => {
+    while (inFlight < 3 && bakeQ.length) {
+      bakeQ.sort((a, b) => rank(a) - rank(b));
+      const el = bakeQ.shift();
+      inFlight++;
+      idle(() => bakeOne(el).then(() => { inFlight--; pump(); }));
+    }
+  };
+  const bake = root => {
+    root.querySelectorAll('svg [filter]').forEach(el => {
+      if (el.closest('defs') || el.dataset.baked) return;
+      if (el.parentElement.closest('[filter]')) return;           // 바깥쪽 필터만 구움
+      if (el.querySelector(ANIM)) return;                          // 안에서 따로 움직이는 부분이 있으면 그대로 둠
+      bakeQ.push(el);
+    });
+    pump();
+  };
+
   // 나비 — 날개 결 선 · 가장자리 점 · 진한 테두리 (학생 선택 ①②)
   const WING = '<path d="M0 -4 C-14 -44 -52 -62 -70 -48 C-82 -36 -68 -8 -34 4 C-20 8 -8 4 0 0 Z"/><path d="M0 4 C-14 10 -40 16 -44 36 C-46 52 -26 56 -14 42 C-6 32 -2 16 0 8 Z"/>';
   const VEIN = [[-60, -52, -30, -36], [-72, -38, -36, -24], [-66, -18, -34, -12], [-44, -2, -24, -2], [-40, 42, -22, 22], [-26, 50, -14, 26], [-14, 40, -8, 22]]
@@ -360,6 +455,7 @@
       if (nh === H && sides[0].dataset.w === String(W)) return;
       H = nh;
       sides.forEach((s, i) => { s.style.top = `${top}px`; s.style.height = `${H}px`; s.dataset.w = W; s.querySelector('.scroll-paper').innerHTML = paint(W, H, i ? 31 : 17, i === 1); });
+      sides.forEach(bake);
       move();
     };
     const move = () => {
@@ -408,9 +504,11 @@
         br += `<g class="pine-br" data-y="${f(by)}"><path class="pine-limb" pathLength="1" fill="none" stroke="url(#ls-trunk)" stroke-width="${small ? 3 : 5}" stroke-linecap="round" d="${d}"/>${cl}</g>`;
       });
       wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" focusable="false">`
-        + `<path class="pine-trunk" pathLength="1" fill="none" stroke="url(#ls-trunk)" stroke-width="${tw}" stroke-linecap="round" ${PAINT} d="${trunkPath(pts)}"/>`
+        + `<defs><clipPath id="pine-clip" clipPathUnits="userSpaceOnUse"><rect class="pine-clip-r" x="0" y="0" width="${W}" height="${H}"/></clipPath></defs>`
+        + `<g clip-path="url(#pine-clip)"><path class="pine-trunk" pathLength="1" fill="none" stroke="url(#ls-trunk)" stroke-width="${tw}" stroke-linecap="round" ${PAINT} d="${trunkPath(pts)}"/></g>`
         + `<g class="pine-bark">${bark(pts, 9, tw)}</g>${br}<g class="pine-crown">${crown}<g transform="translate(${f(tx - 200 * s)} ${f(y0 + 10)}) scale(${f(.32 * s)}) rotate(-18)">${butterfly()}</g></g></svg>`;
       branches = [...wrap.querySelectorAll('.pine-br')];
+      bake(wrap);
       grow();
     };
     const grow = () => {
@@ -418,6 +516,7 @@
       const reach = reduce ? 1e9 : scrollY + innerHeight * .78 - aboutMain.offsetTop;
       const p = Math.min(1, Math.max(.12, (reach - y0) / (y1 - y0)));
       trunk.style.strokeDashoffset = f(1 - p);
+      wrap.querySelector('.pine-clip-r')?.setAttribute('height', f(y0 + (y1 - y0) * p + 6));   // 구운 줄기 그림도 같이 자라게
       wrap.querySelector('.pine-bark').style.clipPath = `inset(0 0 ${f(100 - (y0 + (y1 - y0) * p) / aboutMain.scrollHeight * 100)}% 0)`;
       branches.forEach(b => b.classList.toggle('is-grown', reach > +b.dataset.y + 20));
     };
@@ -427,4 +526,6 @@
     build();
     document.fonts?.ready.then(build);
   }
+  // 처음 그린 그래픽 전부 굽기 (메뉴 구름 · 격자 그래픽 · 풍경 · 마우스 나비)
+  if (document.readyState === 'complete') bake(body); else window.addEventListener('load', () => bake(body));
 })();
