@@ -381,3 +381,8 @@ body.home { height: 100svh; overflow: hidden; }
 .ig-caption strong { font-weight: var(--weight-head); margin-right: 4px; }
 @media (hover: none) { .ig-nav { display: none; } }
 .ig-nav[hidden] { display: none; }
+
+/* 작업 상세 5개: 이미지 · 영상 · 인스타 게시물 가로 폭을 하나로 맞춤 (학생 요청 2026-12-08) */
+.work-main .result > .shot { width: min(100%, var(--shot-width)); margin-left: auto; margin-right: auto; }
+.work-main .result > .shot img, .work-main .result > .shot .shot-video, .work-main .shot-wide img, .work-main .shot img[width="1600"] { display: block; width: 100%; max-width: none; height: auto; margin: 0; }
+.work-main .ig-post { width: 100%; }

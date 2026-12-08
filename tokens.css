@@ -37,6 +37,7 @@
   --tracking-head: -0.02em;
   --space-section: 120px;
   --space-item: 20px;
+  --shot-width: 800px;   /* 작업 상세 이미지 · 영상 가로 폭 하나로 (학생 요청 2026-12-08) */
   --radius-pill: 12px;   /* BD85 알약 모서리 (PRESS ROOM은 0) */
   --glass: color-mix(in srgb, var(--color-bg) 83%, transparent);   /* 알약 · 메뉴 패널 반투명 바탕 */
   --pill-width: min(560px, calc(100vw - 20px));
