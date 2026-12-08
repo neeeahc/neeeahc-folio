@@ -418,3 +418,5 @@ body.home { height: 100svh; overflow: hidden; }
 /* 작업 상세 글 칸 — 이미지 폭(800px)에 맞춤 (2026-12-08 학생 요청) */
 .work-main .info, .work-main .rule, .work-main .work-end { max-width: var(--shot-width); margin-left: auto; margin-right: auto; }
 .work-main .info { grid-template-columns: 1fr 2fr; }
+/* 작업 상세 끝 — 작업 문의하기 단추 가운데 (2026-12-08 학생 요청) */
+.work-main .work-end { justify-content: center; }
