@@ -46,6 +46,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-ink); out
 .pill .now { position: relative; pointer-events: none; }
 .pill .now { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .now-label { color: var(--color-sub); }
+/* 위 알약 안 USP 한 줄 (학생 결정 2026-12-08) — 폰에서는 줄바꿈 */
+.pill .usp-line { margin: 0; }
 .menu-open, .menu-close { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; font-size: var(--size-body); font-weight: var(--weight-head); }
 .pill-bottom { bottom: 92px; }
 .pill-bottom .usp { font-family: var(--font-head); font-weight: var(--weight-head); font-size: var(--size-body); line-height: 1.35; letter-spacing: var(--tracking-head); }
