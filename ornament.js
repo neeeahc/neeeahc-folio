@@ -408,6 +408,10 @@
       // 나비 두 마리 + 반짝임
       butterfly: () => `<g transform="translate(150 130) scale(1.25)">${butterfly()}</g><g transform="translate(275 80) scale(.8) rotate(12)">${butterfly()}</g>` + spark(90, 70, 1) + spark(320, 190, .8),
       // 소나무 가지 + 초승달 (지금은 안 씀)
+      // 해와 햇살 + 물방울 (작업 상세 Dolly Rani, 2026-12-08)
+      sun: () => rays(200, 140, 150, 9, 801) + `<circle cx="200" cy="140" r="56" fill="url(#ls-sun)" ${PAINT}/>` + bubbles(70, 170, 260, 60, 6, 803) + spark(330, 60, .9),
+      // 먼 산봉우리 + 초승달 (작업 상세 Diesel, 2026-12-08)
+      peaks: () => moon(320, 50, 2.2) + peak(140, 230, 230, 160, 811, true) + peak(255, 235, 210, 125, 812) + mist(200, 228, 170, 26) + spark(70, 70, .8),
       pine: () => moon(320, 60, 2.2) + `<path fill="none" stroke="url(#ls-trunk)" stroke-width="7" stroke-linecap="round" d="M20 210 C110 190 170 170 250 150 S350 130 385 120"/>`
         + needles(250, 145, 90, 36, -6, 781) + needles(130, 185, 70, 28, 4, 782) + needles(345, 122, 55, 24, -10, 783) + spark(80, 70, .8),
     };
@@ -415,6 +419,9 @@
       const k = kinds[cell.dataset.g]; if (!k) return;
       cell.innerHTML = `<svg viewBox="0 0 ${W} ${H}" overflow="visible" focusable="false">${k()}</svg>`;
     });
+    // 작업 상세: 양옆 빈 곳에 그 작업 색의 그래픽 한 개씩 (넓은 화면만, 2026-12-08 학생 선택 ②)
+    const wm = document.querySelector('.work-main[data-deco]'), wk = wm && kinds[wm.dataset.deco];
+    if (wk) body.insertAdjacentHTML('beforeend', ['l', 'r'].map(s => `<div class="work-deco work-deco-${s}" aria-hidden="true"><svg viewBox="0 0 ${W} ${H}" overflow="visible" focusable="false">${wk()}</svg></div>`).join(''));
   }
 
   // ===== 전체 작업: 격자 양옆으로 두루마리처럼 펼쳐지는 풍경 =====

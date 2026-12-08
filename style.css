@@ -422,3 +422,15 @@ body.home { height: 100svh; overflow: hidden; }
 .work-main .work-end { justify-content: center; }
 /* 작업 상세 이미지 사이 간격 120px → 40px(작은 간격의 두 배), 폰은 20px 그대로 (2026-12-08 학생 선택) */
 @media (min-width: 769px) { .work-main .result { gap: calc(var(--space-item) * 2); } }
+/* 작업 상세 양옆 그래픽 — 작업마다 그 작업 색 그림 한 개씩, 왼쪽 위 · 오른쪽 아래에 고정 (2026-12-08 학생 선택 ②) */
+.work-deco { display: none; }
+@media (min-width: 1180px) {
+  .work-deco { display: block; position: fixed; z-index: 0; pointer-events: none; width: min(220px, calc((100vw - var(--shot-width)) / 2 - 48px)); }
+  .work-deco svg { display: block; width: 100%; height: auto; overflow: visible; animation: mc-float 9s ease-in-out infinite alternate; }
+  .work-deco-l { left: 24px; top: 30vh; }
+  .work-deco-r { right: 24px; top: 62vh; transform: scaleX(-1) scale(.8); }
+  .work-deco-r svg { animation-delay: -4s; }
+  .work-main { position: relative; z-index: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .work-deco svg { animation: none; } }
+.is-baking .work-deco svg { animation-play-state: paused !important; }
